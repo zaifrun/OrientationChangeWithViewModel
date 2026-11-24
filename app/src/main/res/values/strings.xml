@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">OrientationChangeWithViewModel</string>
+    <string name="incCounter"> Increase Counter </string>
+    <string name="counterValue"> Counter Value : %1$d </string>
+</resources>
