@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.orientationchangewithviewmodel.ui.theme.OrientationChangeWithViewModelTheme
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.getValue
 
 class MainActivity : ComponentActivity() {
@@ -57,14 +58,18 @@ class MainActivity : ComponentActivity() {
                 val configuration = LocalConfiguration.current
                 val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
-
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     if (isPortrait) {
                         PortraitLayout(innerPadding, viewModel)
 
 
                     } else {
-                        LandScapeLayout(innerPadding, viewModel)
+                       // LandScapeLayout(innerPadding, viewModel)
+                        LandScapeLayoutStateHoisting (innerPadding,viewModel.uiState,
+                            changeName = { viewModel.changeName(it) },
+                            incCounter = { viewModel.incrementCounter() }
+                            )
+
 
                     }
 
@@ -169,6 +174,38 @@ fun LandScapeLayout(paddingValues: PaddingValues, viewModel: MainViewModel) {
             MyTextInput(uiState.name) {
                 viewModel.changeName(it)
             }
+        }
+    }
+}
+
+@Composable
+fun LandScapeLayoutStateHoisting(paddingValues: PaddingValues, state: StateFlow<MainUiState>,
+                                 changeName : (String)->Unit, incCounter: () -> Unit){
+
+    val uiState by state.collectAsStateWithLifecycle()
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+    )
+    {
+        Row(verticalAlignment = Alignment.CenterVertically)
+        {
+            Button(
+                onClick =
+                    {
+                        incCounter()
+                    }, Modifier.padding(all = 5.dp)
+            ) {
+                Text(text = stringResource(R.string.incCounter))
+            }
+
+            Text(text = stringResource(R.string.counterValue, uiState.counter))
+            MyTextInput(uiState.name, onTextChange = { changeName(it) })
+
+            Text(modifier = Modifier.padding(all = 5.dp),
+                text = "My name: "+uiState.name)
         }
     }
 }
